@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务奖励系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+        
+        header {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .points {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .sidebar {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .task-item {
+            padding: 15px;
+            border-radius: 10px;
+            background-color: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-info {
+            flex: 1;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .task-desc {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .task-reward {
+            background-color: var(--success);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .reward-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .reward-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 10px;
+            background-color: var(--light);
+        }
+        
+        .reward-task {
+            font-weight: 600;
+        }
+        
+        .reward-amount {
+            color: var(--success);
+            font-weight: 700;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .task-actions {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-tasks"></i>
+                <span>任务奖励系统</span>
+            </div>
+            <div class="user-info">
+                <div class="points">
+                    <i class="fas fa-coins"></i>
+                    <span id="user-points">0 积分</span>
+                </div>
+                <div class="user-avatar">用户</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="nav-item active" data-tab="tasks">
+                    <i class="fas fa-home"></i>
+                    <span>任务大厅</span>
+                </div>
+                <div class="nav-item" data-tab="in-progress">
+                    <i class="fas fa-hourglass-half"></i>
+                    <span>进行中的任务</span>
+                </div>
+                <div class="nav-item" data-tab="rewards">
+                    <i class="fas fa-gift"></i>
+                    <span>奖励记录</span>
+                </div>
+                <div class="nav-item" data-tab="profile">
+                    <i class="fas fa-user"></i>
+                    <span>个人资料</span>
+                </div>
+                <div class="nav-item" data-tab="help">
+                    <i class="fas fa-question-circle"></i>
+                    <span>帮助中心</span>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-label">已完成任务</div>
+                        <div class="stat-value" id="completed-count">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">待审核任务</div>
+                        <div class="stat-value" id="pending-count">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">累计奖励</div>
+                        <div class="stat-value" id="total-points">0</div>
+                    </div>
+                </div>
+
+                <div class="card" id="tasks-tab">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list-check"></i>
+                            <span>可用任务</span>
+                        </div>
+                        <div class="filter">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                    </div>
+                    <div class="task-list" id="available-tasks">
+                        <!-- 任务将通过JS动态加载 -->
+                    </div>
+                </div>
+
+                <div class="card" id="in-progress-tab" style="display: none;">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>进行中的任务</span>
+                        </div>
+                    </div>
+                    <div class="task-list" id="progress-tasks">
+                        <!-- 进行中的任务将通过JS动态加载 -->
+                    </div>
+                </div>
+
+                <div class="card" id="rewards-tab" style="display: none;">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-gift"></i>
+                            <span>奖励记录</span>
+                        </div>
+                    </div>
+                    <div class="reward-history" id="rewards-list">
+                        <!-- 奖励记录将通过JS动态加载 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2023 任务奖励系统 - 所有权利保留</p>
+        <p>部署在GitHub Pages | <a href="https://github.com/" style="color: #4cc9f0;">查看源代码</a></p>
+    </footer>
+
+    <!-- 提交任务模态框 -->
+    <div class="modal" id="submit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>提交任务</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="submit-form">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <label class="form-label" for="task-response">任务完成说明</label>
+                    <textarea class="form-control" id="task-response" placeholder="请描述你是如何完成任务的..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="task-proof">证明链接（可选）</label>
+                    <input type="url" class="form-control" id="task-proof" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn btn-primary">提交审核</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 示例任务数据
+        const tasks = [
+            { id: 1, title: "社交媒体分享", description: "分享我们的产品到社交媒体并截图提交", reward: 100, status: "available" },
+            { id: 2, title: "产品使用反馈", description: "使用产品后提供详细的使用体验和改进建议", reward: 200, status: "available" },
+            { id: 3, title: "问卷调查", description: "完成关于用户偏好的问卷调查", reward: 80, status: "available" },
+            { id: 4, title: "邀请新用户", description: "成功邀请一位新用户注册并使用产品", reward: 300, status: "available" },
+            { id: 5, title: "撰写产品评测", description: "在技术博客或论坛撰写产品评测文章", reward: 250, status: "available" },
+            { id: 6, title: "错误报告", description: "发现并报告产品中的错误或问题", reward: 150, status: "available" }
+        ];
+
+        // 用户数据
+        let userData = {
+            points: 0,
+            completedTasks: 0,
+            pendingTasks: 0,
+            tasksInProgress: [],
+            rewards: []
+        };
+
+        // DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从localStorage加载用户数据
+            const savedData = localStorage.getItem('taskRewardUserData');
+            if (savedData) {
+                userData = JSON.parse(savedData);
+            }
+            
+            // 更新UI
+            updateUI();
+            
+            // 渲染任务列表
+            renderTasks();
+            
+            // 渲染进行中的任务
+            renderInProgressTasks();
+            
+            // 渲染奖励记录
+            renderRewards();
+            
+            // 添加事件监听器
+            setupEventListeners();
+        });
+
+        // 更新UI统计信息
+        function updateUI() {
+            document.getElementById('user-points').textContent = `${userData.points} 积分`;
+            document.getElementById('completed-count').textContent = userData.completedTasks;
+            document.getElementById('pending-count').textContent = userData.pendingTasks;
+            document.getElementById('total-points').textContent = userData.points;
+        }
+
+        // 渲染任务列表
+        function renderTasks() {
+            const tasksContainer = document.getElementById('available-tasks');
+            tasksContainer.innerHTML = '';
+            
+            if (tasks.filter(task => task.status === 'available').length === 0) {
+                tasksContainer.innerHTML = '<p>当前没有可用任务</p>';
+                return;
+            }
+            
+            tasks.forEach(task => {
+                if (task.status === 'available') {
+                    const taskElement = document.createElement('div');
+                    taskElement.className = 'task-item';
+                    taskElement.innerHTML = `
+                        <div class="task-info">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-desc">${task.description}</div>
+                        </div>
+                        <div class="task-reward">
+                            <i class="fas fa-coins"></i>
+                            <span>${task.reward} 积分</span>
+                        </div>
+                        <button class="btn btn-primary" data-task-id="${task.id}">领取任务</button>
+                    `;
+                    tasksContainer.appendChild(taskElement);
+                }
+            });
+            
+            // 添加领取任务事件
+            document.querySelectorAll('#available-tasks .btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const taskId = parseInt(this.getAttribute('data-task-id'));
+                    takeTask(taskId);
+                });
+            });
+        }
+
+        // 渲染进行中的任务
+        function renderInProgressTasks() {
+            const progressContainer = document.getElementById('progress-tasks');
+            progressContainer.innerHTML = '';
+            
+            if (userData.tasksInProgress.length === 0) {
+                progressContainer.innerHTML = '<p>当前没有进行中的任务</p>';
+                return;
+            }
+            
+            userData.tasksInProgress.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item';
+                taskElement.innerHTML = `
+                    <div class="task-info">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-desc">${task.description}</div>
+                    </div>
+                    <div class="task-reward">
+                        <i class="fas fa-coins"></i>
+                        <span>${task.reward} 积分</span>
+                    </div>
+                    <button class="btn btn-success" data-task-id="${task.id}">提交任务</button>
+                `;
+                progressContainer.appendChild(taskElement);
+            });
+            
+            // 添加提交任务事件
+            document.querySelectorAll('#progress-tasks .btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const taskId = parseInt(this.getAttribute('data-task-id'));
+                    openSubmitModal(taskId);
+                });
+            });
+        }
+
+        // 渲染奖励记录
+        function renderRewards() {
+            const rewardsContainer = document.getElementById('rewards-list');
+            rewardsContainer.innerHTML = '';
+            
+            if (userData.rewards.length === 0) {
+                rewardsContainer.innerHTML = '<p>还没有获得任何奖励</p>';
+                return;
+            }
+            
+            userData.rewards.forEach(reward => {
+                const rewardElement = document.createElement('div');
+                rewardElement.className = 'reward-item';
+                rewardElement.innerHTML = `
+                    <div class="reward-task">${reward.task}</div>
+                    <div class="reward-amount">+${reward.amount} 积分</div>
+                    <div class="reward-date">${reward.date}</div>
+                `;
+                rewardsContainer.appendChild(rewardElement);
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 导航菜单点击事件
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    switchTab(tab);
+                    
+                    // 更新活动菜单项
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // 关闭模态框
+            document.querySelector('.close').addEventListener('click', function() {
+                document.getElementById('submit-modal').style.display = 'none';
+            });
+            
+            // 提交表单
+            document.getElementById('submit-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const taskId = parseInt(document.getElementById('task-id').value);
+                const response = document.getElementById('task-response').value;
+                const proof = document.getElementById('task-proof').value;
+                
+                submitTask(taskId, response, proof);
+                
+                // 关闭模态框
+                document.getElementById('submit-modal').style.display = 'none';
+                
+                // 重置表单
+                this.reset();
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(e) {
+                const modal = document.getElementById('submit-modal');
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // 切换标签页
+        function switchTab(tab) {
+            // 隐藏所有标签页
+            document.getElementById('tasks-tab').style.display = 'none';
+            document.getElementById('in-progress-tab').style.display = 'none';
+            document.getElementById('rewards-tab').style.display = 'none';
+            
+            // 显示选中的标签页
+            document.getElementById(`${tab}-tab`).style.display = 'block';
+        }
+
+        // 领取任务
+        function takeTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task && task.status === 'available') {
+                // 更新任务状态
+                task.status = 'in-progress';
+                
+                // 添加到用户进行中的任务
+                userData.tasksInProgress.push({
+                    id: task.id,
+                    title: task.title,
+                    description: task.description,
+                    reward: task.reward
+                });
+                
+                // 更新待审核任务数
+                userData.pendingTasks++;
+                
+                // 保存数据
+                saveUserData();
+                
+                // 更新UI
+                renderTasks();
+                renderInProgressTasks();
+                updateUI();
+                
+                alert(`已领取任务: ${task.title}`);
+            }
+        }
+
+        // 打开提交模态框
+        function openSubmitModal(taskId) {
+            document.getElementById('task-id').value = taskId;
+            document.getElementById('submit-modal').style.display = 'flex';
+        }
+
+        // 提交任务
+        function submitTask(taskId, response, proof) {
+            // 查找任务
+            const taskIndex = userData.tasksInProgress.findIndex(t => t.id === taskId);
+            if (taskIndex === -1) return;
+            
+            const task = userData.tasksInProgress[taskIndex];
+            
+            // 模拟审核过程（这里简单设置为成功）
+            setTimeout(() => {
+                // 从进行中任务移除
+                userData.tasksInProgress.splice(taskIndex, 1);
+                
+                // 更新任务状态
+                const originalTask = tasks.find(t => t.id === taskId);
+                if (originalTask) {
+                    originalTask.status = 'completed';
+                }
+                
+                // 添加奖励
+                userData.points += task.reward;
+                userData.completedTasks++;
+                userData.pendingTasks--;
+                
+                // 添加奖励记录
+                userData.rewards.unshift({
+                    task: task.title,
+                    amount: task.reward,
+                    date: new Date().toLocaleDateString()
+                });
+                
+                // 保存数据
+                saveUserData();
+                
+                // 更新UI
+                renderInProgressTasks();
+                renderRewards();
+                updateUI();
+                
+                alert(`任务 "${task.title}" 审核通过！获得 ${task.reward} 积分奖励！`);
+            }, 1500);
+            
+            alert('任务已提交，等待审核...');
+        }
+
+        // 保存用户数据到localStorage
+        function saveUserData() {
+            localStorage.setItem('taskRewardUserData', JSON.stringify(userData));
+        }
+    </script>
+</body>
+</html>
